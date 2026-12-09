@@ -6,7 +6,6 @@ Infraestructura bàsica a AWS: VPC, subxarxes públiques i privades, Internet Ga
 
 ```
 pt-1-5/
-├── assets/
 ├── main.tf
 ├── variables.tf
 ├── outputs.tf
