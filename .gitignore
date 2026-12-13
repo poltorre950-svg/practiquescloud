@@ -1,5 +1,6 @@
 # Terraform: estado, planes y providers descargados (no se versionan)
 **/.terraform/*
+**/.terraform.lock.hcl
 *.tfstate
 *.tfstate.*
 *.tfstate.backup
