@@ -1,14 +1,13 @@
-# VPC principal del proyecto, con el rango CIDR definido en var.vpc_cidr.
+# VPC principal del proyecto.
 resource "aws_vpc" "main" {
   cidr_block = var.vpc_cidr
 
   tags = {
     Project = var.project_name
-    Name    = "${var.project_name}-vpc"
   }
 }
 
-# Subredes públicas: una por cada valor de var.subnet_count, con salida a Internet.
+# Subredes públicas con salida a Internet.
 resource "aws_subnet" "public" {
   count      = var.subnet_count
   vpc_id     = aws_vpc.main.id
@@ -16,11 +15,10 @@ resource "aws_subnet" "public" {
 
   tags = {
     Project = var.project_name
-    Name    = "${var.project_name}-public-${count.index + 1}"
   }
 }
 
-# Subredes privadas: una por cada valor de var.subnet_count, sin IP pública.
+# Subredes privadas sin IP pública.
 resource "aws_subnet" "private" {
   count      = var.subnet_count
   vpc_id     = aws_vpc.main.id
@@ -28,21 +26,19 @@ resource "aws_subnet" "private" {
 
   tags = {
     Project = var.project_name
-    Name    = "${var.project_name}-private-${count.index + 1}"
   }
 }
 
-# Internet Gateway que da acceso a Internet a la VPC.
+# Internet Gateway de la VPC.
 resource "aws_internet_gateway" "main" {
   vpc_id = aws_vpc.main.id
 
   tags = {
     Project = var.project_name
-    Name    = "${var.project_name}-igw"
   }
 }
 
-# Tabla de rutas pública: envía el tráfico 0.0.0.0/0 al Internet Gateway.
+# Tabla de rutas pública hacia el Internet Gateway.
 resource "aws_route_table" "public" {
   vpc_id = aws_vpc.main.id
 
@@ -53,20 +49,17 @@ resource "aws_route_table" "public" {
 
   tags = {
     Project = var.project_name
-    Name    = "${var.project_name}-public-rt"
   }
 }
 
-# Asocia cada subred pública con la tabla de rutas pública.
+# Asocia las subredes públicas con la tabla de rutas.
 resource "aws_route_table_association" "public" {
   count          = var.subnet_count
   subnet_id      = aws_subnet.public[count.index].id
   route_table_id = aws_route_table.public.id
-
-  depends_on = [aws_internet_gateway.main]
 }
 
-# Security Group común: HTTP abierto, SSH restringido, ICMP interno y egress total.
+# Security Group común para las instancias.
 resource "aws_security_group" "main" {
   name_prefix = "${var.project_name}-"
   vpc_id      = aws_vpc.main.id
@@ -101,11 +94,10 @@ resource "aws_security_group" "main" {
 
   tags = {
     Project = var.project_name
-    Name    = "${var.project_name}-sg"
   }
 }
 
-# Instancias EC2 públicas con IP pública, repartidas entre las subredes públicas.
+# Instancias EC2 públicas con IP pública.
 resource "aws_instance" "public" {
   count                       = var.subnet_count * var.instance_count
   ami                         = var.instance_ami
@@ -117,13 +109,12 @@ resource "aws_instance" "public" {
 
   tags = {
     Project = var.project_name
-    Name    = "${var.project_name}-public-${count.index + 1}"
   }
 
   depends_on = [aws_internet_gateway.main, aws_route_table_association.public]
 }
 
-# Instancias EC2 privadas sin IP pública, repartidas entre las subredes privadas.
+# Instancias EC2 privadas sin IP pública.
 resource "aws_instance" "private" {
   count                  = var.subnet_count * var.instance_count
   ami                    = var.instance_ami
@@ -134,19 +125,15 @@ resource "aws_instance" "private" {
 
   tags = {
     Project = var.project_name
-    Name    = "${var.project_name}-private-${count.index + 1}"
   }
-
-  depends_on = [aws_subnet.private, aws_security_group.main]
 }
 
-# Bucket S3 opcional, creado solo si var.create_s3_bucket es true.
+# Bucket S3 opcional.
 resource "aws_s3_bucket" "this" {
   count         = var.create_s3_bucket ? 1 : 0
   bucket_prefix = "${lower(replace(var.project_name, "_", "-"))}-"
 
   tags = {
     Project = var.project_name
-    Name    = "${var.project_name}-bucket"
   }
 }

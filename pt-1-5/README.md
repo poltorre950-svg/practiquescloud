@@ -15,8 +15,6 @@ pt-1-5/
 
 ## Recursos
 
-Cada bloque de `main.tf` incluye un comentario explicando qué crea y su propósito.
-
 - `aws_vpc.main`: VPC con `10.0.0.0/16`.
 - `aws_subnet.public`: 2 subredes públicas (`10.0.0.0/24`, `10.0.1.0/24`).
 - `aws_subnet.private`: 2 subredes privadas (`10.0.100.0/24`, `10.0.101.0/24`).
@@ -27,15 +25,7 @@ Cada bloque de `main.tf` incluye un comentario explicando qué crea y su propós
 - `aws_instance.private`: instancias privadas sin IP pública.
 - `aws_s3_bucket.this`: bucket creado solo si `create_s3_bucket = true`.
 
-### Etiquetas
-
-`provider.tf` aplica `Project = var.project_name` a todos los recursos mediante `default_tags`. Además, cada recurso que admite etiquetas declara un bloque `tags` explícito con `Project = var.project_name` y un `Name` descriptivo (por ejemplo, `<project_name>-vpc` o `<project_name>-public-1`).
-
-### Dependencias
-
-- `aws_route_table_association.public` depende de `aws_internet_gateway.main`.
-- `aws_instance.public` depende de `aws_internet_gateway.main` y de `aws_route_table_association.public`.
-- `aws_instance.private` depende de `aws_subnet.private` y de `aws_security_group.main`.
+El nombre del proyecto se aplica a todos los recursos con `default_tags`.
 
 ### Security Group
 
