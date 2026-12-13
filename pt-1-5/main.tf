@@ -9,9 +9,10 @@ resource "aws_vpc" "main" {
 
 # Subredes públicas con salida a Internet.
 resource "aws_subnet" "public" {
-  count      = var.subnet_count
-  vpc_id     = aws_vpc.main.id
-  cidr_block = cidrsubnet(var.vpc_cidr, 8, count.index)
+  count             = var.subnet_count
+  vpc_id            = aws_vpc.main.id
+  cidr_block        = cidrsubnet(var.vpc_cidr, 8, count.index)
+  availability_zone = ["${var.region}a", "${var.region}b"][count.index % 2]
 
   tags = {
     Project = var.project_name
@@ -20,9 +21,10 @@ resource "aws_subnet" "public" {
 
 # Subredes privadas sin IP pública.
 resource "aws_subnet" "private" {
-  count      = var.subnet_count
-  vpc_id     = aws_vpc.main.id
-  cidr_block = cidrsubnet(var.vpc_cidr, 8, count.index + 100)
+  count             = var.subnet_count
+  vpc_id            = aws_vpc.main.id
+  cidr_block        = cidrsubnet(var.vpc_cidr, 8, count.index + 100)
+  availability_zone = ["${var.region}a", "${var.region}b"][count.index % 2]
 
   tags = {
     Project = var.project_name
