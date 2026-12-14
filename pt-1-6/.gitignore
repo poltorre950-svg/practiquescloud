@@ -1,8 +1,24 @@
 # Claves privadas
 *.pem
+*.key
 
 # Estado de Terraform
 *.tfstate
-*.tfstate.backup
+*.tfstate.*
 .terraform/
 .terraform.lock.hcl
+crash.log
+crash.*.log
+
+# Configuración SSH generada
+ssh_config_per_connectar.txt
+
+# Variables sensibles
+*.tfvars
+*.tfvars.json
+
+# Overrides
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
