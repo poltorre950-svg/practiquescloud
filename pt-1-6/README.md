@@ -18,7 +18,7 @@ Este proyecto despliega una arquitectura de red segura en AWS usando Terraform. 
 - **Claves SSH**: se generan 1 + N pares de claves con Terraform; las claves privadas se descargan en local y las públicas se suben a un bucket S3 privado.
 - **Acceso**: conexión mediante `ProxyJump` desde la máquina local, sin almacenar las claves privadas de los servidores en el bastion.
 
-```mermaid
+
 flowchart TB
     User[Usuario local]
 
