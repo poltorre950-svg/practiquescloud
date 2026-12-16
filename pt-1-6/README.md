@@ -51,20 +51,6 @@ flowchart TB
     AWS -. backup .pub .-> S3
 ```
 
-## Estructura del proyecto
-
-```text
-pt-1-6/
-├── assets/
-├── README.md
-├── main.tf
-├── variables.tf
-├── outputs.tf
-├── provider.tf
-├── ssh_config.tpl
-└── setup_ssh.sh
-```
-
 ## Requisitos
 
 - Terraform instalado.
